@@ -3,7 +3,7 @@ using DistributedJobExecution.Src.Models.Context;
 
 namespace DistributedJobExecution.Src.Interfaces.Factory
 {
-    public interface JobFactory
+    public interface IJobFactory
     {
         IJob CreateJob(JobContext context);
     }

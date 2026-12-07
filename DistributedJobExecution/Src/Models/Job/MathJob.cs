@@ -35,7 +35,7 @@ namespace DistributedJobExecution.Src.Models.Job
                     break;
                 case '/':
                     if (MathContext.Operand2 == 0)
-                        throw new InvalidEnumArgumentException("Error: cannot divide by 0");
+                        throw new ArgumentException("Error: cannot divide by 0");
                     result = MathContext.Operand1 / MathContext.Operand2;
                     Console.WriteLine($"Quotient: {result}");
                     break;
