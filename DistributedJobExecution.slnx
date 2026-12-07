@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="DistributedJobExecution.csproj" />
+  <Project Path="DistributedJobExecution.Tests/DistributedJobExecution.Tests.csproj" />
+</Solution>
