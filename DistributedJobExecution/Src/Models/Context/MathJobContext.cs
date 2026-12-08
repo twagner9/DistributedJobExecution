@@ -5,7 +5,7 @@ namespace DistributedJobExecution.Src.Models.Context
         public double Operand1 { get; }
         public double Operand2 { get; }
         public char Operation { get; }
-        public MathJobContext(long id, char operation, double operand1, double operand2)
+        public MathJobContext(ulong id, char operation, double operand1, double operand2)
         {
             JobId = id;
             Operation = operation;

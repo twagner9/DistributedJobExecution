@@ -1,6 +1,7 @@
 ﻿using DistributedJobExecution.Src.Interfaces;
 using DistributedJobExecution.Src.Models.Context;
 using DistributedJobExecution.Src.Models.Factories;
+using DistributedJobExecution.Src.Utils;
 
 
 namespace DistributedJobExecution.Tests;
@@ -12,7 +13,7 @@ public class MathJobTests
     public void Execute_Addition_ReturnsZeroOnSuccess()
     {
         // 1. Test typical case
-        MathJobContext ctx = new(1, '+', 1.0, 1.0);
+        MathJobContext ctx = new(Utils.AssignJobId(), '+', 1.0, 1.0);
         IJob job = mathFactory.CreateJob(ctx);
         int res = job.Execute();
         Equals(res, 0);
@@ -21,7 +22,7 @@ public class MathJobTests
     [Fact]
     public void Execute_Division_ReturnsArgumentException()
     {
-        MathJobContext ctx = new(1, '/', 2.0, 0);
+        MathJobContext ctx = new(Utils.AssignJobId(), '/', 2.0, 0);
         IJob job = mathFactory.CreateJob(ctx);
         Assert.Throws<ArgumentException>(() => job.Execute());
     }

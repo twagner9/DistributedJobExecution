@@ -9,7 +9,7 @@ public class PrintJobContext : JobContext
     // long JobId { get; }
     public string Msg { get; }
 
-    public PrintJobContext(long id, string msg)
+    public PrintJobContext(ulong id, string msg)
     {
         JobId = id;
         Msg = msg;
