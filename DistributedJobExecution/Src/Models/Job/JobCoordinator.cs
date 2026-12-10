@@ -8,14 +8,17 @@ public class JobCoordinator
     private readonly JobQueue jobQueue;
     private readonly uint numAvailableWorkers = 4;
     private readonly Worker[] workers;
+    private readonly HashSet<int> availableWorkers = [];
     public JobCoordinator()
     {
         jobQueue = new();
+        jobQueue.JobAdded += OnJobAddedToQueue;
         workers = new Worker[numAvailableWorkers];
         for (int i = 0; i < workers.Length; i++)
         {
-            workers[i] = new Worker();
+            workers[i] = new Worker(i);
             workers[i].JobCompleted += OnWorkerJobFinished;
+            availableWorkers.Add(i);
         }
     }
 
@@ -49,8 +52,13 @@ public class JobCoordinator
 
     }
 
-    public void OnWorkerJobFinished(object? sender, EventArgs e)
+    public void OnWorkerJobFinished(object? sender, WorkerCompletedEventArgs e)
     {
+        workers[e.ManagedThreadId].available = true;
+    }
 
+    public void OnJobAddedToQueue(object? sender, EventArgs e)
+    {
+        throw new NotImplementedException();
     }
 }

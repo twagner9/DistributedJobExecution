@@ -3,16 +3,28 @@ using DistributedJobExecution.Src.Interfaces;
 
 namespace DistributedJobExecution.Src.Models.Execution;
 
+
+public class WorkerCompletedEventArgs : EventArgs
+{
+    public int ManagedThreadId { get; }
+    public int ReturnCode { get; set; }
+
+    public WorkerCompletedEventArgs(int managedThreadId)
+    {
+        ManagedThreadId = managedThreadId;
+    }
+}
 public class Worker
 {
     private IJob receivedJob;
-    public event EventHandler? JobCompleted;
+    public event EventHandler<WorkerCompletedEventArgs>? JobCompleted;
     public bool available = true;
+    public readonly int id;
 
 
-    public Worker()
+    public Worker(int id)
     {
-
+        this.id = id;
     }
     public int StartWork()
     {
@@ -31,6 +43,6 @@ public class Worker
     public void ReceiveJob(IJob newJob)
     {
         receivedJob = newJob;
-        JobCompleted?.Invoke(this, EventArgs.Empty);
+        JobCompleted?.Invoke(this, new WorkerCompletedEventArgs(Environment.CurrentManagedThreadId));
     }
 }
