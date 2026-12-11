@@ -16,4 +16,9 @@ public class JobQueue
     {
         return jobs.Dequeue();
     }
+
+    public int ReturnTotalNumJobs()
+    {
+        return jobs.Count;
+    }
 }

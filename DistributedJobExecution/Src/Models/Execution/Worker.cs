@@ -9,40 +9,52 @@ public class WorkerCompletedEventArgs : EventArgs
     public int ManagedThreadId { get; }
     public int ReturnCode { get; set; }
 
-    public WorkerCompletedEventArgs(int managedThreadId)
+    public WorkerCompletedEventArgs(int managedThreadId, int jobReturnCode)
     {
         ManagedThreadId = managedThreadId;
+        ReturnCode = jobReturnCode;
     }
 }
 public class Worker
 {
     private IJob receivedJob;
     public event EventHandler<WorkerCompletedEventArgs>? JobCompleted;
-    public bool available = true;
+    public event EventHandler<WorkerCompletedEventArgs>? JobFailed;
     public readonly int id;
+    private int jobReturnCode = -1;
 
 
     public Worker(int id)
     {
         this.id = id;
     }
-    public int StartWork()
+    public void StartWork()
     {
-        available = false;
-        int result = -1;
         Thread t = new(() =>
         {
-            result = receivedJob.Execute();
+            try
+            {
+                jobReturnCode = receivedJob.Execute();
+                JobCompleted?.Invoke(this, new WorkerCompletedEventArgs(Environment.CurrentManagedThreadId, jobReturnCode));
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"Exception thrown: {e.Message}");
+                // FIXME: -1 is a placeholder
+                JobFailed.Invoke(this, new WorkerCompletedEventArgs(Environment.CurrentManagedThreadId, -1));
+
+            }
         });
         t.Start();
-        available = true;
-
-        return result;
     }
 
     public void ReceiveJob(IJob newJob)
     {
         receivedJob = newJob;
-        JobCompleted?.Invoke(this, new WorkerCompletedEventArgs(Environment.CurrentManagedThreadId));
+    }
+
+    public void SendJobFailed()
+    {
+
     }
 }

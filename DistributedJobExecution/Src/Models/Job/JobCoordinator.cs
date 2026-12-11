@@ -8,7 +8,8 @@ public class JobCoordinator
     private readonly JobQueue jobQueue;
     private readonly uint numAvailableWorkers = 4;
     private readonly Worker[] workers;
-    private readonly HashSet<int> availableWorkers = [];
+    private readonly Queue<int> availableWorkers = [];
+    private readonly Lock jobRemovalLock = new();
     public JobCoordinator()
     {
         jobQueue = new();
@@ -18,27 +19,7 @@ public class JobCoordinator
         {
             workers[i] = new Worker(i);
             workers[i].JobCompleted += OnWorkerJobFinished;
-            availableWorkers.Add(i);
-        }
-    }
-
-    public void AssignJob()
-    {
-        // TODO: poll workers for an available
-        IJob job = jobQueue.RemoveJob();
-        bool assigned = false;
-        while (!assigned)
-        {
-            foreach (Worker w in workers)
-            {
-                if (w.available)
-                {
-                    w.ReceiveJob(job);
-                    assigned = true;
-                }
-            }
-
-            Task.Delay(1000);
+            availableWorkers.Enqueue(i);
         }
     }
 
@@ -47,18 +28,31 @@ public class JobCoordinator
         jobQueue.AddJob(job);
     }
 
-    public void Begin()
+    public void TryAssignJob()
     {
-
+        lock (jobRemovalLock)
+        {
+            if (jobQueue.ReturnTotalNumJobs() > 0)
+            {
+                if (availableWorkers.Count > 0)
+                {
+                    int workerId = availableWorkers.Dequeue();
+                    workers[workerId].ReceiveJob(jobQueue.RemoveJob());
+                    workers[workerId].StartWork();
+                }
+            }
+        }
     }
 
     public void OnWorkerJobFinished(object? sender, WorkerCompletedEventArgs e)
     {
-        workers[e.ManagedThreadId].available = true;
+        availableWorkers.Enqueue(e.ManagedThreadId);
+        TryAssignJob();
+        Console.WriteLine($"Job returned a valid code: {e.ReturnCode}");
     }
 
     public void OnJobAddedToQueue(object? sender, EventArgs e)
     {
-        throw new NotImplementedException();
+        TryAssignJob();
     }
 }
