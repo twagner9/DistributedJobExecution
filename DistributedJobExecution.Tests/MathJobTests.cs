@@ -24,6 +24,14 @@ public class MathJobTests
     {
         MathJobContext ctx = new(Utils.AssignJobId(), '/', 2.0, 0);
         IJob job = mathFactory.CreateJob(ctx);
+        Assert.Throws<DivideByZeroException>(() => job.Execute());
+    }
+
+    [Fact]
+    public void Execute_InvalidOperationReturnsArgException()
+    {
+        MathJobContext ctx = new(Utils.AssignJobId(), '8', 2.0, 0);
+        IJob job = mathFactory.CreateJob(ctx);
         Assert.Throws<ArgumentException>(() => job.Execute());
     }
 

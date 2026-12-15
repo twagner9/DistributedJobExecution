@@ -15,7 +15,7 @@ public class JobCoordinator
         jobQueue = new();
         jobQueue.JobAdded += OnJobAddedToQueue;
         workers = new Worker[numAvailableWorkers];
-        for (int i = 0; i < workers.Length; i++)
+        for (int i = 0; i < numAvailableWorkers; i++)
         {
             workers[i] = new Worker(i);
             workers[i].JobCompleted += OnWorkerJobFinished;
@@ -38,7 +38,6 @@ public class JobCoordinator
                 {
                     int workerId = availableWorkers.Dequeue();
                     workers[workerId].ReceiveJob(jobQueue.RemoveJob());
-                    workers[workerId].StartWork();
                 }
             }
         }
@@ -46,6 +45,7 @@ public class JobCoordinator
 
     public void OnWorkerJobFinished(object? sender, WorkerCompletedEventArgs e)
     {
+        workers[e.ManagedThreadId].ClearJob();
         availableWorkers.Enqueue(e.ManagedThreadId);
         TryAssignJob();
         Console.WriteLine($"Job returned a valid code: {e.ReturnCode}");

@@ -9,7 +9,7 @@ public class JobQueue
     public void AddJob(IJob jobToAdd)
     {
         jobs.Enqueue(jobToAdd);
-        JobAdded.Invoke(this, EventArgs.Empty);
+        JobAdded?.Invoke(this, EventArgs.Empty);
     }
 
     public IJob RemoveJob()

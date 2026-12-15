@@ -1,4 +1,3 @@
-using DistributedJobExecution.Src.Interfaces;
 using DistributedJobExecution.Src.Models.Context;
 using DistributedJobExecution.Src.Models.Factories;
 using DistributedJobExecution.Src.Models.Job;
@@ -18,8 +17,6 @@ public class BasicJobExecutionTests
             JobContext ctx = new MathJobContext(Utils.AssignJobId(), '+', 1.0, 1.0);
             jc.EnqueueJob(mathFactory.CreateJob((MathJobContext)ctx));
         }
-
-        jc.Begin();
     }
 
     [Fact]
