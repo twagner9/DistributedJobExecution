@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace DistributedJobExecution.Src.Models.Context
 {
     public class MathJobContext : JobContext
@@ -13,6 +15,11 @@ namespace DistributedJobExecution.Src.Models.Context
             Operation = operation;
             Operand1 = operand1;
             Operand2 = operand2;
+        }
+
+        public override string GetJobDetails()
+        {
+            return $"Job ID:\n{JobId}\nJob Type:\nMathJob.\nJob Arguments:\nOperation:{Operation}\nOperand 1:\n{Operand1}\nOperand 2:\n{Operand2}";
         }
     }
 }

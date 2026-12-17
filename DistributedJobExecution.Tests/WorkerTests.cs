@@ -2,6 +2,7 @@ using DistributedJobExecution.Src.Interfaces;
 using DistributedJobExecution.Src.Models.Context;
 using DistributedJobExecution.Src.Models.Execution;
 using DistributedJobExecution.Src.Models.Factories;
+using DistributedJobExecution.Src.Models.Job;
 using DistributedJobExecution.Src.Utils;
 
 namespace DistributedJobExecution.Tests;
@@ -20,9 +21,16 @@ public class WorkerTests
     }
 
     [Fact]
-    public void Test_Worker_PropagatesJobException()
+    public void Test_Worker_HandlesJobException()
     {
+        throw new NotImplementedException();
 
+        JobCoordinator jc = new();
+        Worker testWorker = new(1);
+        MathJobContext ctx = new(Utils.AssignJobId(), '/', 4.0, 0.0);
+        MathJobFactory mathFactory = new();
+
+        Assert.Throws<DivideByZeroException>(() => testWorker.ReceiveJob(mathFactory.CreateJob(ctx)));
     }
 
     [Fact]

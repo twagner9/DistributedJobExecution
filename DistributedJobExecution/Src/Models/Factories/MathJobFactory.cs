@@ -6,7 +6,7 @@ namespace DistributedJobExecution.Src.Models.Factories
 {
     public class MathJobFactory
     {
-        public IJob CreateJob(MathJobContext context)
+        public IJob<double> CreateJob(MathJobContext context)
         {
             return new MathJob(context);
         }

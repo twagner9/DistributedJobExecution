@@ -1,3 +1,4 @@
+using System.Text;
 using DistributedJobExecution.Src.Interfaces;
 using DistributedJobExecution.Src.Models.Context;
 using Microsoft.VisualBasic;
@@ -13,5 +14,10 @@ public class PrintJobContext : JobContext
     {
         JobId = id;
         Msg = msg;
+    }
+
+    public override string GetJobDetails()
+    {
+        return $"Job ID:\n{JobId}\nJob Type:\nPrintJob.\nJob Arguments:\nMessage:{Msg}\n\n";
     }
 }

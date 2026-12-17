@@ -43,16 +43,24 @@ public class JobCoordinator
         }
     }
 
-    public void OnWorkerJobFinished(object? sender, WorkerCompletedEventArgs e)
+    public void OnWorkerJobFinished(object? sender, WorkerCompletedEventArgs args)
     {
-        workers[e.ManagedThreadId].ClearJob();
-        availableWorkers.Enqueue(e.ManagedThreadId);
+        if (args.JobException != null)
+        {
+            Console.WriteLine($"Job Failed: {workers[args.ManagedThreadId].GetAssignedJobDetails()}");
+        }
+        workers[args.ManagedThreadId].ClearJob();
+        availableWorkers.Enqueue(args.ManagedThreadId);
         TryAssignJob();
-        Console.WriteLine($"Job returned a valid code: {e.ReturnCode}");
     }
 
-    public void OnJobAddedToQueue(object? sender, EventArgs e)
+    public void OnJobAddedToQueue(object? sender, EventArgs args)
     {
         TryAssignJob();
+    }
+
+    public void OnJobFailed(object? sender, WorkerCompletedEventArgs args)
+    {
+
     }
 }

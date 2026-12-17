@@ -4,9 +4,10 @@ using DistributedJobExecution.Src.Models.Context;
 
 namespace DistributedJobExecution.Src.Models.Job
 {
-    public class MathJob : IJob
+    public class MathJob : IJob<double>
     {
         public JobContext Context { get; } // Compiler generates the getter
+        public double Result { get; private set; }
         private MathJobContext MathContext { get; }
 
         public MathJob(MathJobContext context)
@@ -15,34 +16,32 @@ namespace DistributedJobExecution.Src.Models.Job
             Context = context;
         }
 
-        public int Execute()
+        public void Execute()
         {
             char mathOp = MathContext.Operation;
-            double result;
             switch (mathOp)
             {
                 case '+':
-                    result = MathContext.Operand1 + MathContext.Operand2;
-                    Console.WriteLine($"Sum: {result}");
+                    Result = MathContext.Operand1 + MathContext.Operand2;
+                    Console.WriteLine($"Sum: {Result}");
                     break;
                 case '-':
-                    result = MathContext.Operand1 - MathContext.Operand2;
-                    Console.WriteLine($"Difference: {result}");
+                    Result = MathContext.Operand1 - MathContext.Operand2;
+                    Console.WriteLine($"Difference: {Result}");
                     break;
                 case '*':
-                    result = MathContext.Operand1 * MathContext.Operand2;
-                    Console.WriteLine($"Product: {result}");
+                    Result = MathContext.Operand1 * MathContext.Operand2;
+                    Console.WriteLine($"Product: {Result}");
                     break;
                 case '/':
                     if (MathContext.Operand2 == 0)
                         throw new DivideByZeroException("Division operation is attempting division by 0.");
-                    result = MathContext.Operand1 / MathContext.Operand2;
-                    Console.WriteLine($"Quotient: {result}");
+                    Result = MathContext.Operand1 / MathContext.Operand2;
+                    Console.WriteLine($"Quotient: {Result}");
                     break;
                 default:
                     throw new ArgumentException("Invalid operation given in MathJob.");
             }
-            return 0;
         }
     }
 }

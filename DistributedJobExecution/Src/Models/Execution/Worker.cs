@@ -1,5 +1,6 @@
 using System.Data;
 using System.Reflection.Metadata.Ecma335;
+using System.Text;
 using DistributedJobExecution.Src.Interfaces;
 
 namespace DistributedJobExecution.Src.Models.Execution;
@@ -8,12 +9,12 @@ namespace DistributedJobExecution.Src.Models.Execution;
 public class WorkerCompletedEventArgs : EventArgs
 {
     public int ManagedThreadId { get; }
-    public int ReturnCode { get; set; }
+    public Exception? JobException { get; set; }
 
-    public WorkerCompletedEventArgs(int managedThreadId, int jobReturnCode)
+    public WorkerCompletedEventArgs(int managedThreadId, Exception e)
     {
         ManagedThreadId = managedThreadId;
-        ReturnCode = jobReturnCode;
+        JobException = e;
     }
 }
 public class Worker
@@ -26,31 +27,29 @@ public class Worker
 
     public Worker(int id)
     {
-        this.id = id;
+        this.id = (id < 0) ? throw new ArgumentException("Invalid thread ID passed.") : id;
     }
     public void StartWork()
     {
+        // Handle exceptions async where possible
         if (receivedJob == null) throw new InvalidOperationException("Trying to begin thread execution with null job; check Job is being properly assigned.");
         Thread t = new(() =>
         {
             try
             {
-                jobReturnCode = receivedJob.Execute();
-                JobCompleted?.Invoke(this, new WorkerCompletedEventArgs(id, jobReturnCode));
-
+                receivedJob.Execute();
+                JobCompleted?.Invoke(this, new WorkerCompletedEventArgs(id, null));
             }
             catch (Exception e)
             {
                 Console.WriteLine($"Exception thrown: {e.Message}");
-                // FIXME: -1 is a placeholder
-                JobFailed?.Invoke(this, new WorkerCompletedEventArgs(id, -1));
-
+                JobFailed?.Invoke(this, new WorkerCompletedEventArgs(id, e));
             }
         });
         t.Start();
     }
 
-    public void ReceiveJob(IJob newJob)
+    public void ReceiveJob(IJob? newJob)
     {
         // Check if job is null during assignment; if it is, throw the InvalidOperationException.
         receivedJob = newJob ?? throw new ArgumentNullException(nameof(newJob));
@@ -60,6 +59,11 @@ public class Worker
     public void ClearJob()
     {
         receivedJob = null;
+    }
+
+    public string GetAssignedJobDetails()
+    {
+        return receivedJob?.Context.GetJobDetails() ?? throw new NullReferenceException();
     }
 
     public void SendJobFailed()

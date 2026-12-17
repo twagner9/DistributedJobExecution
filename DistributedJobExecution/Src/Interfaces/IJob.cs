@@ -7,6 +7,11 @@ namespace DistributedJobExecution.Src.Interfaces
     {
         JobContext Context { get; }
         // long jobId;
-        public int Execute();
+        public void Execute();
+    }
+
+    public interface IJob<T> : IJob
+    {
+        public T Result { get; }
     }
 }
