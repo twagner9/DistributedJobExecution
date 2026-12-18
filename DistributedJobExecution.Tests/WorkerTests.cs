@@ -21,22 +21,24 @@ public class WorkerTests
     }
 
     [Fact]
-    public void Test_Worker_HandlesJobException()
+    public async Task Test_Worker_SendsJobException()
     {
-        throw new NotImplementedException();
-
-        JobCoordinator jc = new();
         Worker testWorker = new(1);
         MathJobContext ctx = new(Utils.AssignJobId(), '/', 4.0, 0.0);
         MathJobFactory mathFactory = new();
 
-        Assert.Throws<DivideByZeroException>(() => testWorker.ReceiveJob(mathFactory.CreateJob(ctx)));
-    }
+        // Subscribe to the event so that I can inspect the arguments.
+        TaskCompletionSource<WorkerCompletedEventArgs> tcs = new();
+        testWorker.JobFailed += (sender, args) =>
+        {
+            tcs.TrySetResult(args);
+        };
 
-    [Fact]
-    public void Test_Worker_ProcessFails()
-    {
+        // Async operation needs to run in full before checking eventArgs
+        testWorker.ReceiveJob(mathFactory.CreateJob(ctx));
 
+        WorkerCompletedEventArgs args = await tcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.IsType<DivideByZeroException>(args.JobException);
     }
 
     [Fact]

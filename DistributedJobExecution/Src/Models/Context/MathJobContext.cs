@@ -19,7 +19,7 @@ namespace DistributedJobExecution.Src.Models.Context
 
         public override string GetJobDetails()
         {
-            return $"Job ID:\n{JobId}\nJob Type:\nMathJob.\nJob Arguments:\nOperation:{Operation}\nOperand 1:\n{Operand1}\nOperand 2:\n{Operand2}";
+            return $"Job ID:\n{JobId}\nJob Type: MathJob.\nJob Arguments:\nOperation: {Operation}\nOperand 1: {Operand1}\nOperand 2: {Operand2}";
         }
     }
 }

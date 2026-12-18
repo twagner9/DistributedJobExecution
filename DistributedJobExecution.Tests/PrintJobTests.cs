@@ -25,7 +25,7 @@ public class PrintJobTests
         IJob<bool> job = f.CreateJob(ctx);
         Assert.Throws<ArgumentException>(() => job.Execute());
 
-        ctx = new(2, null);
+        ctx = new(2, null!);
         job = f.CreateJob(ctx);
         Assert.Throws<ArgumentException>(() => job.Execute());
     }

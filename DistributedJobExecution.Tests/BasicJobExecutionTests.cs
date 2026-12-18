@@ -8,7 +8,7 @@ namespace DistributedJobExecution.Tests;
 public class BasicJobExecutionTests
 {
     [Fact]
-    public void Worker_Test_IJob_ExecuteReturnsSuccessCode()
+    public void JobCoordinator_Test_IJob_ExecuteReturnsSuccessCode()
     {
         MathJobFactory mathFactory = new();
         JobCoordinator jc = new();
@@ -20,8 +20,13 @@ public class BasicJobExecutionTests
     }
 
     [Fact]
-    public void Worker_Test_MathJob_ExecuteReturnsArgumentException()
+    public void JobCoordinator_Test_JobFinsihedSequence()
     {
+        JobCoordinator jc = new();
+        // Now, want to check whether the events are being received properly within the Coordinator's Workers
+        // Whether Worker is again made available
+        // Whether a new job is checked for
+        // Handle jobs with exceptions without disrupting other jobs
 
     }
 }

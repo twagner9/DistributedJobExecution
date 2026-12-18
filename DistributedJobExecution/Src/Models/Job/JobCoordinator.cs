@@ -18,7 +18,11 @@ public class JobCoordinator
         for (int i = 0; i < numAvailableWorkers; i++)
         {
             workers[i] = new Worker(i);
+
+            // FIXME: questionable to have these subscribed to the same function; eventually there may be
+            // some more effective logic for handling job failed.
             workers[i].JobCompleted += OnWorkerJobFinished;
+            workers[i].JobFailed += OnWorkerJobFinished;
             availableWorkers.Enqueue(i);
         }
     }
@@ -47,7 +51,8 @@ public class JobCoordinator
     {
         if (args.JobException != null)
         {
-            Console.WriteLine($"Job Failed: {workers[args.ManagedThreadId].GetAssignedJobDetails()}");
+            Console.WriteLine($"\nJob Failed:\n{workers[args.ManagedThreadId].GetAssignedJobDetails()}\n");
+            Console.WriteLine($"Exception message: {args.JobException.Message}\n");
         }
         workers[args.ManagedThreadId].ClearJob();
         availableWorkers.Enqueue(args.ManagedThreadId);

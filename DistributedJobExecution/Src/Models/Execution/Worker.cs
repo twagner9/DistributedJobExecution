@@ -42,7 +42,6 @@ public class Worker
             }
             catch (Exception e)
             {
-                Console.WriteLine($"Exception thrown: {e.Message}");
                 JobFailed?.Invoke(this, new WorkerCompletedEventArgs(id, e));
             }
         });
