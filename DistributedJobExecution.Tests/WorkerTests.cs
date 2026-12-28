@@ -39,6 +39,25 @@ public class WorkerTests
 
         WorkerCompletedEventArgs args = await tcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.IsType<DivideByZeroException>(args.JobException);
+        Assert.Equal(1, args.ManagedThreadId);
+    }
+
+    [Fact]
+    public async Task Test_Worker_CompletesJobSuccessfully()
+    {
+        Worker testWorker = new(1);
+        MathJobContext ctx = new(Utils.AssignJobId(), '/', 16.0, 4.0);
+        MathJobFactory mathFactory = new();
+        TaskCompletionSource<WorkerCompletedEventArgs> tcs = new();
+        testWorker.JobCompleted += (sender, args) =>
+        {
+            tcs.TrySetResult(args);
+        };
+
+        testWorker.ReceiveJob(mathFactory.CreateJob(ctx));
+        WorkerCompletedEventArgs args = await tcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Null(args.JobException);
+        Assert.Equal(1, args.ManagedThreadId);
     }
 
     [Fact]

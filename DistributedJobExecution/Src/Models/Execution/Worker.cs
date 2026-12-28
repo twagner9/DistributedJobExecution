@@ -11,7 +11,7 @@ public class WorkerCompletedEventArgs : EventArgs
     public int ManagedThreadId { get; }
     public Exception? JobException { get; set; }
 
-    public WorkerCompletedEventArgs(int managedThreadId, Exception e)
+    public WorkerCompletedEventArgs(int managedThreadId, Exception? e)
     {
         ManagedThreadId = managedThreadId;
         JobException = e;
@@ -23,7 +23,6 @@ public class Worker
     public event EventHandler<WorkerCompletedEventArgs>? JobCompleted;
     public event EventHandler<WorkerCompletedEventArgs>? JobFailed;
     public readonly int id;
-    private int jobReturnCode = -1;
 
     public Worker(int id)
     {
